@@ -1,0 +1,144 @@
+const $ = (s, r = document) => r.querySelector(s);
+const play = '<span class="play"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg></span>';
+const pagina = document.body.dataset.produto;
+
+const achar = {}, artes = {};
+for (const p of Object.values(PRODUTOS)) {
+  for (const g of p.grupos) for (const v of g.videos) achar[v.id] = { ...v, funcao: v.funcao || g.funcao, produto: p.nome };
+  for (const a of p.artes?.itens || []) artes[a.id] = { ...a, produto: p.nome };
+}
+
+/* Na página inicial a etiqueta diz também para qual produto foi feito */
+const para = p => pagina ? "" : ` para ${p}`;
+const prata = t => `<span class="prata">${t}</span>`;
+const capa = v => `<button class="peca${v.deitado ? " largo" : ""}" data-video="${v.id}" aria-label="Assistir: ${v.titulo}"><span class="capa"><img src="midia/capas/${v.id}.jpg" alt="" loading="lazy">${play}</span>`;
+const cartaoVideo = v => `<li${v.deitado ? ' class="inteiro"' : ""}>${capa(v)}<strong>${v.titulo}</strong><small>${v.funcao}${para(v.produto)}</small></button></li>`;
+const cartaoArte = a => `<li><button class="peca arte" data-arte="${a.id}"><span class="capa"><img src="midia/artes/${a.id}${a.telas ? "-1" : "-feed"}-mini.jpg" alt="" loading="lazy">${a.telas ? `<span class="telas">${a.telas} telas</span>` : ""}</span><strong>${a.titulo}</strong><small>${a.telas ? "Carrossel" : "Feed e stories"}${para(a.produto)}</small></button></li>`;
+const cartao = id => achar[id] ? cartaoVideo(achar[id]) : cartaoArte(artes[id]);
+const linha = i => { const v = achar[i.id]; return `<li class="linha${v.deitado ? " larga" : ""}"><div><h3 class="dupla">${i.rotulo.map(prata).join(" ")}</h3>${i.texto ? `<p>${i.texto}</p>` : ""}<small>${v.funcao}${para(v.produto)}</small></div>${capa(v)}</button></li>`; };
+const faixa = t => `<div class="faixa"><p class="mao">${t.frase}</p><h2>${t.faixa}</h2></div>` +
+  (t.itens ? `<ul class="linhas">${t.itens.map(linha).join("")}</ul>` : `<ul class="grade${t.grade.length === 5 ? " cinco" : ""}">${t.grade.map(cartao).join("")}</ul>`);
+
+function produto(chave) {
+  const p = PRODUTOS[chave];
+  const bloco = (g, itens) => `<div class="grupo"><header><h2>${g.titulo}</h2><div><p>${g.texto}</p><p class="papel">Minha participação: ${g.papel || g.funcao.toLowerCase()}</p></div></header><ul class="grade">${itens.map(i => cartao(i.id)).join("")}</ul></div>`;
+  return `<section class="produto" id="${chave}"><div class="cabeca"><div><h1>${p.nome}</h1><img src="midia/logos/${chave}.png" alt="${p.nome}"></div><p>${p.texto}</p></div>`
+    + p.grupos.map(g => bloco(g, g.videos)).join("") + (p.artes ? bloco(p.artes, p.artes.itens) : "") + `</section>`;
+}
+
+/* Cada linha dos títulos duplos cresce até ocupar a mesma largura */
+const encaixar = (el, largura, teto = Infinity) => { el.style.fontSize = "100px"; el.style.fontSize = Math.min(100 * largura / el.offsetWidth, teto) + "px"; };
+function ajustar() {
+  document.querySelectorAll(".dupla").forEach(d => [...d.children].forEach(l => encaixar(l, d.clientWidth)));
+  const t = $("h1 span");
+  if (t) encaixar(t, t.parentElement.clientWidth, innerWidth > 800 ? innerHeight * .5 : Infinity);
+}
+
+const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Movimentos ligados à rolagem: os quatro vídeos saem tortos da abertura e
+   pousam alinhados; a seta se desenha até a foto. */
+function movimentos() {
+  // x e y (centro) e largura em fração da abertura, e giro em graus
+  const LARGO = [[.085, .24, .125, -12], [.125, .76, .165, 9], [.915, .22, .125, 11], [.88, .77, .155, -9]];
+  const ESTREITO = [[.12, .40, .23, -10], [.09, .66, .22, 8], [.88, .38, .22, 9], [.92, .67, .22, -8]];
+  const itens = [...document.querySelectorAll("#quatro li")], hero = $(".abertura"), lista = $("#quatro"), seta = $("#seta");
+  const limitar = n => Math.max(0, Math.min(1, n));
+  let pedido = 0;
+  function mover() {
+    pedido = 0;
+    const h = hero.getBoundingClientRect(), l = lista.getBoundingClientRect(), topo = l.top + scrollY;
+    const p = limitar(scrollY / Math.max(1, topo - Math.max(90, (innerHeight - l.height) / 2)));
+    const q = 1 - p * p * (3 - 2 * p), pos = innerWidth > 800 ? LARGO : ESTREITO;
+    itens.forEach((li, i) => {
+      const r = li.getBoundingClientRect(), c = li.querySelector(".capa"), alt = c.offsetHeight, [x, y, w, g] = pos[i];
+      const dx = h.left + h.width * x - (r.left + r.width / 2), dy = h.top + h.height * y - (r.top + alt / 2);
+      c.style.transform = q ? `translate(${dx * q}px,${dy * q}px) rotate(${g * q}deg) scale(${1 + (h.width * w / r.width - 1) * q})` : "";
+      li.style.setProperty("--texto", limitar((p - .8) * 5));
+    });
+    const s = seta.getBoundingClientRect();
+    seta.style.setProperty("--falta", 1 - limitar((innerHeight * .85 - s.top) / (innerHeight * .55)));
+  }
+  const pedir = () => { pedido ||= requestAnimationFrame(mover); };
+  addEventListener("scroll", pedir, { passive: true }); addEventListener("resize", pedir);
+  new ResizeObserver(pedir).observe(document.body);
+  itens.forEach(li => { const v = li.querySelector("video"); v.play().catch(() => {}); li.addEventListener("mouseenter", () => v.play().catch(() => {})); });
+  mover();
+}
+
+/* Peças aparecem aos poucos ao entrar na tela */
+function surgir() {
+  if (parado) return;
+  const olho = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visto"); olho.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".linha,.grade li,.faixa,.retrato-area,.convite").forEach(el => {
+    el.style.transitionDelay = el.matches("li") ? [...el.parentElement.children].indexOf(el) % (el.matches(".linha") ? 2 : 5) * 90 + "ms" : "";
+    el.classList.add("surge"); olho.observe(el);
+  });
+}
+
+if (pagina) {
+  $("#conteudo").innerHTML = produto(pagina);
+  $(".outros").innerHTML = '<a class="botao cheio" href="index.html">Voltar ao início</a>' +
+    Object.keys(PRODUTOS).filter(k => k !== pagina).map(k => `<a class="botao" href="${k}.html">Ver ${PRODUTOS[k].nome}</a>`).join("");
+} else {
+  $("#trabalhos").innerHTML = TRABALHOS.map(faixa).join("");
+  $("#produtos").innerHTML = Object.entries(PRODUTOS).map(([k, p]) =>
+    `<li><img src="midia/logos/${k}.png" alt="${p.nome}"><div><p>${p.texto}</p><a href="${k}.html">${p.botao}</a></div></li>`).join("");
+  $("#foto").innerHTML = SITE.foto ? `<img src="${SITE.foto}" alt="Foto de ${SITE.nome}">` : `<svg viewBox="0 0 300 380" aria-hidden="true"><path d="M8 380c0-92 40-128 104-142v-34c-24-20-36-50-36-86 0-60 30-96 74-96s74 36 74 96c0 36-12 66-36 86v34c64 14 104 50 104 142"/></svg><span>Sua foto recortada aqui</span>`;
+  $("#foto").classList.toggle("vaga", !SITE.foto);
+  $("#retrato").innerHTML = SITE.fotoSobre ? `<img src="${SITE.fotoSobre}" alt="${SITE.nome}">` : "<span>Sua segunda foto aqui</span>";
+  $("#retrato").classList.toggle("vaga", !SITE.fotoSobre);
+  $("h1").innerHTML = `<span>${SITE.titulo}</span>`;
+  $("#nome").textContent = $("#assina").textContent = SITE.nome;
+  $("#quatro").innerHTML = ABERTURA.map(id => { const v = achar[id]; return `<li><button class="peca" data-video="${id}" aria-label="Assistir: ${v.titulo}"><span class="capa"><video src="midia/trechos/${id}.mp4" poster="midia/capas/${id}.jpg" muted playsinline preload="auto"></video></span><strong>${v.titulo}</strong><small>${v.funcao}${para(v.produto)}</small></button></li>`; }).join("");
+  $("#mosaico").innerHTML = ["cdntv-14", "technobox-06", "cdntv-12", "nuv-01", "technobox-15", "cdntv-13", "technobox-03", "cdntv-10", "technobox-14", "cdntv-08", "technobox-11", "cdntv-09", "technobox-02", "cdntv-03", "technobox-08", "technobox-07"]
+    .map(id => `<img src="midia/capas/${id}.jpg" alt="" loading="lazy">`).join("");
+  $("#empresa").innerHTML = SITE.empresa || '<span class="vazio">nome da empresa</span>';
+  $("#formacao").innerHTML = SITE.formacao || '<span class="vazio">curso e instituição</span>';
+  if (location.hash) $(location.hash)?.scrollIntoView();
+  if (!parado) movimentos();
+}
+surgir(); ajustar(); document.fonts.ready.then(ajustar); addEventListener("resize", ajustar);
+document.querySelectorAll(".marca").forEach(e => e.textContent = SITE.nome);
+document.querySelectorAll("[data-curriculo]").forEach(e => e.outerHTML = SITE.curriculo
+  ? `<a class="botao" href="${SITE.curriculo}" download>Baixar currículo</a>` : '<span class="botao" style="border-style:dashed">Currículo (a incluir)</span>');
+if ($("#contatos")) $("#contatos").innerHTML = Object.entries(SITE.contatos).map(([k, v]) =>
+  `<div><dt>[${k}]</dt><dd>${v ? `<a href="${k === "E-mail" ? "mailto:" : ""}${v}">${v.replace(/^https?:\/\/(www\.)?/, "")}</a>` : '<span class="vazio">a preencher</span>'}</dd></div>`).join("");
+
+/* Janela de vídeo e de artes */
+document.body.insertAdjacentHTML("beforeend", '<dialog aria-labelledby="titulo"><div class="barra"><p id="titulo"></p><button id="ant">Anterior</button><button id="prox">Próxima</button><button id="fechar">Fechar</button></div><div id="palco"></div></dialog>');
+const janela = $("dialog"), palco = $("#palco");
+let telas = [], atual = 0, nome = "";
+function tela(i) {
+  atual = (i + telas.length) % telas.length;
+  palco.innerHTML = `<img src="midia/artes/${telas[atual][0]}.jpg" alt="${nome}, ${telas[atual][1]}">`;
+  $("#titulo").textContent = `${nome} (${telas[atual][1]})`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-video],[data-arte]");
+  if (!b) return;
+  if (b.dataset.video) {
+    const v = achar[b.dataset.video];
+    telas = [];
+    $("#titulo").textContent = v.titulo;
+    palco.innerHTML = `<video${v.deitado ? ' class="deitado"' : ""} src="midia/videos/${v.id}.mp4" poster="midia/capas/${v.id}.jpg" controls autoplay playsinline></video>`;
+  } else {
+    const a = artes[b.dataset.arte];
+    nome = a.titulo;
+    telas = a.telas ? Array.from({ length: a.telas }, (_, i) => [`${a.id}-${i + 1}`, `tela ${i + 1} de ${a.telas}`]) : [[a.id + "-feed", "feed"], [a.id + "-stories", "stories"]];
+    tela(0);
+  }
+  $("#ant").hidden = $("#prox").hidden = !telas.length;
+  janela.showModal();
+});
+$("#ant").onclick = () => tela(atual - 1);
+$("#prox").onclick = () => tela(atual + 1);
+$("#fechar").onclick = () => janela.close();
+janela.addEventListener("click", e => { if (e.target === janela) janela.close(); });
+janela.addEventListener("close", () => { if (!janela.open) palco.innerHTML = ""; });
+janela.addEventListener("keydown", e => {
+  if (!telas.length) return;
+  if (e.key === "ArrowRight") tela(atual + 1);
+  if (e.key === "ArrowLeft") tela(atual - 1);
+});
+
