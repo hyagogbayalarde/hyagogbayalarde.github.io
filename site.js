@@ -9,15 +9,30 @@ for (const p of Object.values(PRODUTOS)) {
 }
 
 /* Na página inicial a etiqueta diz também para qual produto foi feito */
-const para = p => pagina ? "" : ` para ${p}`;
-const prata = t => `<span class="prata">${t}</span>`;
+const para = p => pagina && !COLECOES[pagina] ? "" : ` para ${p}`;
+const letreiro = t => `<span class="letreiro">${t}</span>`;
 const capa = v => `<button class="peca${v.deitado ? " largo" : ""}" data-video="${v.id}" aria-label="Assistir: ${v.titulo}"><span class="capa"><img src="midia/capas/${v.id}.jpg" alt="" loading="lazy">${play}</span>`;
 const cartaoVideo = v => `<li${v.deitado ? ' class="inteiro"' : ""}>${capa(v)}<strong>${v.titulo}</strong><small>${v.funcao}${para(v.produto)}</small></button></li>`;
 const cartaoArte = a => `<li><button class="peca arte" data-arte="${a.id}"><span class="capa"><img src="midia/artes/${a.id}${a.telas ? "-1" : "-feed"}-mini.jpg" alt="" loading="lazy">${a.telas ? `<span class="telas">${a.telas} telas</span>` : ""}</span><strong>${a.titulo}</strong><small>${a.telas ? "Carrossel" : "Feed e stories"}${para(a.produto)}</small></button></li>`;
 const cartao = id => achar[id] ? cartaoVideo(achar[id]) : cartaoArte(artes[id]);
-const linha = i => { const v = achar[i.id]; return `<li class="linha${v.deitado ? " larga" : ""}"><div><h3 class="dupla">${i.rotulo.map(prata).join(" ")}</h3>${i.texto ? `<p>${i.texto}</p>` : ""}<small>${v.funcao}${para(v.produto)}</small></div>${capa(v)}</button></li>`; };
+const linha = i => { const v = achar[i.id]; return `<li class="linha${v.deitado ? " larga" : ""}"><div><h3 class="dupla">${i.rotulo.map(letreiro).join(" ")}</h3>${i.texto ? `<p>${i.texto}</p>` : ""}<small>${v.funcao}${para(v.produto)}</small></div>${capa(v)}</button></li>`; };
 const faixa = t => `<div class="faixa"><p class="mao">${t.frase}</p><h2>${t.faixa}</h2></div>` +
-  (t.itens ? `<ul class="linhas">${t.itens.map(linha).join("")}</ul>` : `<ul class="grade${t.grade.length === 5 ? " cinco" : ""}">${t.grade.map(cartao).join("")}</ul>`);
+  (t.itens ? `<ul class="linhas">${t.itens.map(linha).join("")}</ul>` : `<ul class="grade${t.grade.length === 5 ? " cinco" : ""}">${t.grade.map(cartao).join("")}</ul>`) +
+  (t.botao ? `<p class="todos"><a class="botao cheio" href="${t.botao[1]}">${t.botao[0]} (${Object.keys(t.botao[1].startsWith("artes") ? artes : achar).length})</a></p>` : "");
+
+/* Páginas que reúnem todos os vídeos (separados pelo tipo) e todas as artes */
+const COLECOES = {
+  videos() {
+    const v = Object.values(achar);
+    return colecao("pode dar o play", "Todos os vídeos", [["Com apresentação", "apresentacao", v.filter(x => !x.deitado && x.funcao !== "Edição")], ["Motion design", "motion", v.filter(x => x.funcao === "Edição")], ["Institucional", "institucional", v.filter(x => x.deitado)]]);
+  },
+  artes() {
+    const a = Object.values(artes);
+    return colecao("clique para ampliar", "Todas as artes", [["Feed e stories", "feed", a.filter(x => !x.telas)], ["Carrosséis", "carrosseis", a.filter(x => x.telas)]]);
+  }
+};
+const colecao = (frase, titulo, grupos) => `<header class="faixa"><p class="mao">${frase}</p><h1>${titulo}</h1></header><section class="produto">` +
+  grupos.map(([t, id, l]) => `<div class="grupo" id="${id}"><h2>${t}</h2><ul class="grade">${l.map(i => cartao(i.id)).join("")}</ul></div>`).join("") + "</section>";
 
 function produto(chave) {
   const p = PRODUTOS[chave];
@@ -77,8 +92,8 @@ function surgir() {
 }
 
 if (pagina) {
-  $("#conteudo").innerHTML = produto(pagina);
-  $(".outros").innerHTML = '<a class="botao cheio" href="index.html">Voltar ao início</a>' +
+  $("#conteudo").innerHTML = COLECOES[pagina] ? COLECOES[pagina]() : produto(pagina);
+  $(".outros").innerHTML = `<a class="botao cheio" href="index.html${COLECOES[pagina] ? "#projetos" : ""}">Voltar ao início</a>` +
     Object.keys(PRODUTOS).filter(k => k !== pagina).map(k => `<a class="botao" href="${k}.html">Ver ${PRODUTOS[k].nome}</a>`).join("");
 } else {
   $("#trabalhos").innerHTML = TRABALHOS.map(faixa).join("");
@@ -91,14 +106,14 @@ if (pagina) {
   $("h1").innerHTML = `<span>${SITE.titulo}</span>`;
   $("#nome").textContent = $("#assina").textContent = SITE.nome;
   $("#quatro").innerHTML = ABERTURA.map(id => { const v = achar[id]; return `<li><button class="peca" data-video="${id}" aria-label="Assistir: ${v.titulo}"><span class="capa"><video src="midia/trechos/${id}.mp4" poster="midia/capas/${id}.jpg" muted playsinline preload="auto"></video></span><strong>${v.titulo}</strong><small>${v.funcao}${para(v.produto)}</small></button></li>`; }).join("");
-  $("#mosaico").innerHTML = ["cdntv-14", "technobox-06", "cdntv-12", "nuv-01", "technobox-15", "cdntv-13", "technobox-03", "cdntv-10", "technobox-14", "cdntv-08", "technobox-11", "cdntv-09", "technobox-02", "cdntv-03", "technobox-08", "technobox-07"]
-    .map(id => `<img src="midia/capas/${id}.jpg" alt="" loading="lazy">`).join("");
-  $("#empresa").innerHTML = SITE.empresa || '<span class="vazio">nome da empresa</span>';
-  $("#formacao").innerHTML = SITE.formacao || '<span class="vazio">curso e instituição</span>';
-  if (location.hash) $(location.hash)?.scrollIntoView();
+  $("#mosaico").innerHTML = ["technobox-10", "cdntv-08", "technobox-09", "cdntv-14", "technobox-11", "technobox-13", "cdntv-10", "cdntv-01", "technobox-03", "cdntv-09", "technobox-07", "cdntv-03", "cdntv-13", "technobox-02", "technobox-04", "technobox-12"]
+    .map(id => `<img src="midia/mosaico/${id}.jpg" alt="" fetchpriority="low">`).join("");
+  $("#empresa").innerHTML = SITE.logoEmpresa ? `<img class="logo" src="${SITE.logoEmpresa}" alt="${SITE.empresa}">` : SITE.empresa || '<span class="vazio">nome da empresa</span>';
+  $("#formacao").innerHTML = SITE.formacao && (SITE.logoFormacao ? `<img class="logo" src="${SITE.logoFormacao}" alt="${SITE.instituicao}">` : "") + SITE.formacao || '<span class="vazio">curso e instituição</span>';
   if (!parado) movimentos();
 }
-surgir(); ajustar(); document.fonts.ready.then(ajustar); addEventListener("resize", ajustar);
+const irAoPonto = () => { if (location.hash) $(location.hash)?.scrollIntoView({ behavior: "instant" }); };
+surgir(); ajustar(); irAoPonto(); document.fonts.ready.then(() => { ajustar(); if (scrollY) irAoPonto(); }); addEventListener("resize", ajustar);
 document.querySelectorAll(".marca").forEach(e => e.textContent = SITE.nome);
 document.querySelectorAll("[data-curriculo]").forEach(e => e.outerHTML = SITE.curriculo
   ? `<a class="botao" href="${SITE.curriculo}" download>Baixar currículo</a>` : '<span class="botao" style="border-style:dashed">Currículo (a incluir)</span>');

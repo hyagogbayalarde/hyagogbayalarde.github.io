@@ -5,8 +5,11 @@ const SITE = {
   titulo: "Portfólio",         // palavra gigante da abertura
   foto: "midia/fotos/abertura-aberto.webp",                    // abertura: ex.: "foto.png" (recortada, sem fundo; coloque nesta pasta)
   fotoSobre: "midia/fotos/sobre-evento.jpg",               // "Olá, me chamo": ex.: "sobre.jpg" (vertical, de preferência com fundo escuro)
-  empresa: "",                 // nome da empresa
-  formacao: "",                // curso e instituição
+  empresa: "CDNTV",            // nome da empresa
+  logoEmpresa: "midia/logos/cdntv.png",
+  formacao: "Publicidade e Propaganda 2026 - 2030",
+  instituicao: "UniRitter",
+  logoFormacao: "midia/logos/uniritter.png",
   curriculo: "",               // ex.: "curriculo.pdf" (coloque o arquivo nesta pasta)
   contatos: {
     "E-mail": "",              // ex.: "nome@email.com"
@@ -18,26 +21,21 @@ const SITE = {
 
 /* PÁGINA INICIAL: trabalhos escolhidos, em faixas.
    "frase" é a escrita à mão; "rotulo" são as duas linhas do título ao lado do vídeo.
+   "botao" é o texto e a página: videos.html e artes.html reúnem sozinhas tudo o que está em PRODUTOS.
    ABERTURA são os quatro vídeos tortos do início (precisam ter um trecho em midia/trechos). */
 const ABERTURA = ["cdntv-10", "cdntv-05", "technobox-08", "nuv-03"];
 const TRABALHOS = [
-  { faixa: "Gravação + edição", frase: "da câmera à legenda",
+  { faixa: "Gravação + edição", frase: "da câmera à legenda", botao: ["Ver todos os vídeos", "videos.html"],
     itens: [
       { id: "cdntv-institucional", rotulo: ["Vídeo", "institucional"], texto: "A jornada do cliente da CDNTV." },
       { id: "cdntv-08", rotulo: ["TV digital", "para provedores"] },
-      { id: "technobox-08", rotulo: ["DNS gratuito", "vs. TechnoDNS"] },
-      { id: "technobox-14", rotulo: ["A história", "do hacker"] },
       { id: "cdntv-10", rotulo: ["Esportes", "na CDNTV"] },
-      { id: "cdntv-09", rotulo: ["Concorrente", "vs. CDNTV"] },
-      { id: "technobox-03", rotulo: ["Se de repente", "tudo falhasse"] },
-      { id: "nuv-01", rotulo: ["O que é", "o NUV?"] },
-      { id: "technobox-02", rotulo: ["3 sinais", "de problema no DNS"] },
-      { id: "cdntv-11", rotulo: ["CDNTV", "em evento"] },
-      { id: "technobox-12", rotulo: ["Technobox", "em evento"] }
+      { id: "technobox-08", rotulo: ["DNS gratuito", "vs. TechnoDNS"] },
+      { id: "cdntv-11", rotulo: ["CDNTV", "em evento"] }
     ] },
-  { faixa: "Motion design", frase: "aqui tudo se mexe",
-    grade: ["cdntv-05", "nuv-03", "cdntv-04", "cdntv-06", "cdntv-07"] },
-  { faixa: "Cards + carrosséis", frase: "parado também comunica",
+  { faixa: "Motion design", frase: "aqui tudo se mexe", botao: ["Ver todos os vídeos", "videos.html#motion"],
+    grade: ["cdntv-05", "nuv-03", "cdntv-06", "cdntv-07"] },
+  { faixa: "Cards + carrosséis", frase: "parado também comunica", botao: ["Ver todas as artes", "artes.html"],
     grade: ["arte-11", "arte-08", "arte-15", "carrossel-02"] }
 ];
 
