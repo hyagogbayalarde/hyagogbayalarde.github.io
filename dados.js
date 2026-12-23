@@ -3,8 +3,8 @@
 const SITE = {
   nome: "Hyago",
   titulo: "Portfólio",         // palavra gigante da abertura
-  foto: "midia/fotos/abertura-perfil.webp",                    // abertura: ex.: "foto.png" (recortada, sem fundo; coloque nesta pasta)
-  fotoSobre: "midia/fotos/sobre.jpg",               // "Olá, me chamo": ex.: "sobre.jpg" (vertical, de preferência com fundo escuro)
+  foto: "midia/fotos/abertura-aberto.webp",                    // abertura: ex.: "foto.png" (recortada, sem fundo; coloque nesta pasta)
+  fotoSobre: "midia/fotos/sobre-evento.jpg",               // "Olá, me chamo": ex.: "sobre.jpg" (vertical, de preferência com fundo escuro)
   empresa: "",                 // nome da empresa
   formacao: "",                // curso e instituição
   curriculo: "",               // ex.: "curriculo.pdf" (coloque o arquivo nesta pasta)
