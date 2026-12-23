@@ -71,7 +71,9 @@ h1 span{display:block;width:fit-content;line-height:1.12}
 .retrato.vaga span{align-self:center;padding:0}
 .retrato.vaga{border:1.5px dashed #9a9a9a;place-items:center}
 .retrato.vaga span{padding:1rem}
-.habilidades h2{font:400 clamp(3.25rem,5.4vw,6rem)/1.1 var(--mao);text-transform:none;color:var(--vermelho);margin-bottom:1rem}
+.encaixe{max-width:min(80%,19rem);margin-bottom:1.5rem}
+.encaixe .letreiro{white-space:nowrap}
+.encaixe .letreiro+.letreiro{margin-top:-.32em}
 .leque{display:flex;justify-content:center;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
 .leque img{width:38%;aspect-ratio:9/16;object-fit:cover;border-radius:.6rem}
 .leque img:first-child{transform:rotate(-8deg) translate(22%,9%)}
@@ -134,8 +136,8 @@ h1 span{display:block;width:fit-content;line-height:1.12}
 .convite h2{font-size:clamp(2.75rem,8.4vw,9rem);line-height:1.15;margin-bottom:2rem}
 .convite .botao{background:#0a0a0a;border-color:#0a0a0a;color:#fff}
 .convite span.botao{border-color:#fff}
-.contato dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:2rem;margin-top:clamp(3rem,6vw,6rem)}
-.contato dd{margin:.35rem 0 0;overflow-wrap:anywhere;font:400 clamp(1.5rem,2.4vw,2.4rem)/1.3 var(--titulo);text-transform:uppercase}
+.contato dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:2rem;margin-top:clamp(3rem,6vw,6rem)}
+.contato dd{margin:.35rem 0 0;overflow-wrap:anywhere;font:400 clamp(1.25rem,1.6vw,1.9rem)/1.3 var(--titulo);text-transform:uppercase}
 .contato dd a{text-decoration:none}.contato dd a:hover{color:var(--vermelho)}
 
 /* Entrada das peças */
@@ -175,7 +177,7 @@ dialog::backdrop{background:#000000e6}
  .faixa h2,.faixa h1{font-size:11vw}.faixa .mao{margin-bottom:-.15em}.abertura .botoes{margin-top:1.75rem}
  .quatro{grid-template-columns:repeat(2,minmax(0,1fr))}
  .habilidades,.sobre,.duas,.cabeca,.grupo header,.linha.larga{grid-template-columns:minmax(0,1fr)}
- .fala>.mao{margin-left:48%}.dupla{font-size:5.4vw}.sobre>div:first-child{display:block;padding:0}.seta{height:auto}
+ .fala>.mao{margin-left:48%}.dupla{font-size:5.4vw}.encaixe{max-width:13rem}.sobre>div:first-child{display:block;padding:0}.seta{height:auto}
  .grade,.grade.cinco{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem}.quatro li{margin-bottom:1.75rem}
  .cinco li:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - .5rem);justify-self:center}
  .play{width:3.25rem;height:3.25rem}

@@ -12,11 +12,12 @@ const SITE = {
   instituicao: "UniRitter",
   logoFormacao: "midia/logos/uniritter.png",
   curriculo: "Curriculo-Hyago-Bayalarde.pdf", // arquivo nesta pasta
+  // cada contato: [texto que aparece, link]
   contatos: {
-    "E-mail": "",              // ex.: "nome@email.com"
-    "LinkedIn": "",            // ex.: "https://linkedin.com/in/..."
-    "WhatsApp": "",            // ex.: "https://wa.me/55..."
-    "Instagram": ""            // ex.: "https://instagram.com/..."
+    "E-mail": ["hyago.gbayalarde@gmail.com", "mailto:hyago.gbayalarde@gmail.com"],
+    "WhatsApp": ["(51) 98564-0460", "https://wa.me/5551985640460"],
+    "LinkedIn": ["hyago-bayalarde", "https://www.linkedin.com/in/hyago-bayalarde-285902246/"],
+    "Instagram": ["@hyagobayalarde", "https://www.instagram.com/hyagobayalarde/"]
   }
 };
 

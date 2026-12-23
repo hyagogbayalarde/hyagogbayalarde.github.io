@@ -41,9 +41,10 @@ function produto(chave) {
     + p.grupos.map(g => bloco(g, g.videos)).join("") + (p.artes ? bloco(p.artes, p.artes.itens) : "") + `</section>`;
 }
 
-/* O título da abertura cresce até ocupar a largura */
+/* O título da abertura e cada linha de "Minhas habilidades" crescem até ocupar a largura */
 const encaixar = (el, largura, teto = Infinity) => { el.style.fontSize = "100px"; el.style.fontSize = Math.min(100 * largura / el.offsetWidth, teto) + "px"; };
 function ajustar() {
+  document.querySelectorAll(".encaixe").forEach(d => [...d.children].forEach(l => encaixar(l, d.clientWidth)));
   const t = $("h1 span");
   if (t) encaixar(t, t.parentElement.clientWidth, innerWidth > 800 ? innerHeight * .5 : Infinity);
 }
@@ -121,7 +122,7 @@ document.querySelectorAll(".marca").forEach(e => e.textContent = SITE.nomeComple
 document.querySelectorAll("[data-curriculo]").forEach(e => e.outerHTML = SITE.curriculo
   ? `<a class="botao" href="${SITE.curriculo}" download>Baixar currículo</a>` : '<span class="botao" style="border-style:dashed">Currículo (a incluir)</span>');
 if ($("#contatos")) $("#contatos").innerHTML = Object.entries(SITE.contatos).map(([k, v]) =>
-  `<div><dt>[${k}]</dt><dd>${v ? `<a href="${k === "E-mail" ? "mailto:" : ""}${v}">${v.replace(/^https?:\/\/(www\.)?/, "")}</a>` : '<span class="vazio">a preencher</span>'}</dd></div>`).join("");
+  `<div><dt>[${k}]</dt><dd><a href="${v[1]}"${v[1].startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${v[0]}</a></dd></div>`).join("");
 
 /* Janela de vídeo e de artes */
 document.body.insertAdjacentHTML("beforeend", '<dialog aria-labelledby="titulo"><div class="barra"><p id="titulo"></p><button id="ant">Anterior</button><button id="prox">Próxima</button><button id="fechar">Fechar</button></div><div id="palco"></div></dialog>');
