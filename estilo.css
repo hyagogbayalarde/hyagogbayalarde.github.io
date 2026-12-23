@@ -30,7 +30,7 @@ h1,h2,h3{font-family:var(--titulo);font-weight:400;text-transform:uppercase;line
 h1{font-size:17vw;white-space:nowrap;color:var(--vermelho)}
 h1 span{display:block;width:fit-content;line-height:1.12}
 .foto{position:absolute!important;bottom:0;left:50%;transform:translateX(-50%);height:80%;aspect-ratio:300/380;pointer-events:none}
-.foto img{width:100%;height:100%;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.foto img{width:100%;height:100%;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 .assina{font-size:clamp(6rem,min(12vw,20vh),13rem);line-height:1.25;margin-top:auto;z-index:6;transform:rotate(-4deg);pointer-events:none}
 .abertura .botoes{margin-top:2.4rem;justify-content:center;z-index:7}
 .vaga{display:grid;place-items:end center;pointer-events:auto}
@@ -64,7 +64,7 @@ h1 span{display:block;width:fit-content;line-height:1.12}
 .retrato-area{position:relative;padding:1.75rem}
 .rabisco{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--vermelho)}
 .rabisco path{stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.retrato{aspect-ratio:4/5;overflow:hidden;filter:grayscale(1)}
+.retrato{aspect-ratio:4/5;overflow:hidden}
 .retrato img{width:100%;height:100%;object-fit:cover}
 .retrato.vaga span{align-self:center;padding:0}
 .retrato.vaga{border:1.5px dashed #9a9a9a;place-items:center}
