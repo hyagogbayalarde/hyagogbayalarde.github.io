@@ -125,13 +125,15 @@ if ($("#contatos")) $("#contatos").innerHTML = Object.entries(SITE.contatos).map
   `<div><dt>[${k}]</dt><dd><a href="${v[1]}"${v[1].startsWith("http") ? ' target="_blank" rel="noopener"' : ""}>${v[0]}</a></dd></div>`).join("");
 
 /* Janela de vídeo e de artes */
-document.body.insertAdjacentHTML("beforeend", '<dialog aria-labelledby="titulo"><div class="barra"><p id="titulo"></p><button id="ant">Anterior</button><button id="prox">Próxima</button><button id="fechar">Fechar</button></div><div id="palco"></div></dialog>');
-const janela = $("dialog"), palco = $("#palco");
+document.body.insertAdjacentHTML("beforeend", '<dialog aria-labelledby="titulo"><div class="barra"><p id="titulo"></p><button id="fechar">Fechar</button></div><div id="palco"></div><div class="trocar" id="trocar"></div></dialog>');
+const janela = $("dialog"), palco = $("#palco"), trocar = $("#trocar");
 let telas = [], atual = 0, nome = "";
 function tela(i) {
   atual = (i + telas.length) % telas.length;
   palco.innerHTML = `<img src="midia/artes/${telas[atual][0]}.jpg" alt="${nome}, ${telas[atual][1]}">`;
-  $("#titulo").textContent = `${nome} (${telas[atual][1]})`;
+  trocar.querySelectorAll("[data-tela]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tela == atual));
+  const conta = $(".conta", trocar);
+  if (conta) conta.textContent = `${atual + 1} de ${telas.length}`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-video],[data-arte]");
@@ -145,13 +147,20 @@ document.addEventListener("click", e => {
     const a = artes[b.dataset.arte];
     nome = a.titulo;
     telas = a.telas ? Array.from({ length: a.telas }, (_, i) => [`${a.id}-${i + 1}`, `tela ${i + 1} de ${a.telas}`]) : [[a.id + "-feed", "feed"], [a.id + "-stories", "stories"]];
+    $("#titulo").textContent = nome;
+    // Feed e stories: um botão para cada formato. Carrossel: voltar e avançar.
+    trocar.innerHTML = a.telas ? '<button data-passo="-1">Anterior</button><span class="conta" aria-live="polite"></span><button data-passo="1">Próxima</button>'
+      : '<button data-tela="0">Feed</button><button data-tela="1">Stories</button>';
     tela(0);
   }
-  $("#ant").hidden = $("#prox").hidden = !telas.length;
+  trocar.hidden = !telas.length;
+  janela.classList.toggle("de-arte", !!telas.length);
   janela.showModal();
 });
-$("#ant").onclick = () => tela(atual - 1);
-$("#prox").onclick = () => tela(atual + 1);
+trocar.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) tela(b.dataset.tela ? +b.dataset.tela : atual + +b.dataset.passo);
+});
 $("#fechar").onclick = () => janela.close();
 janela.addEventListener("click", e => { if (e.target === janela) janela.close(); });
 janela.addEventListener("close", () => { if (!janela.open) palco.innerHTML = ""; });

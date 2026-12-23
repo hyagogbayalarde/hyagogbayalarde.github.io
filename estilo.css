@@ -166,7 +166,17 @@ dialog::backdrop{background:#000000e6}
 .barra button:hover{background:#ffffff24}
 #palco video{height:min(80dvh,150vw);aspect-ratio:9/16;background:#000}
 #palco video.deitado{height:auto;width:min(92vw,140dvh);aspect-ratio:16/9}
-#palco img{max-height:80dvh;max-width:92vw;width:auto;margin:auto}
+/* Artes: palco de altura fixa, para os botões não mudarem de lugar entre feed e stories */
+.de-arte{--alto:min(76dvh,calc(100dvh - 10rem));width:min(96vw,calc(var(--alto)*.8 + 2rem))}
+.de-arte #palco{height:var(--alto);padding:0 1rem}
+#palco img{width:100%;height:100%;object-fit:contain}
+.trocar{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;padding:1rem;align-items:center}
+.trocar[hidden]{display:none}
+.trocar:has(.conta){grid-template-columns:1fr auto 1fr}
+.trocar button{font:600 1rem var(--texto);color:#fff;background:none;border:2px solid #6b6b6b;min-height:3rem;padding:.5rem;cursor:pointer}
+.trocar button:hover{border-color:#fff}
+.trocar button[aria-pressed=true]{background:var(--vermelho);border-color:var(--vermelho);color:#0a0a0a;font-weight:700}
+.conta{min-width:4rem;text-align:center;font-weight:600}
 
 @media(max-width:1000px){.linhas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){
