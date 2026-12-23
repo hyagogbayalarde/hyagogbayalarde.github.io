@@ -41,10 +41,9 @@ function produto(chave) {
     + p.grupos.map(g => bloco(g, g.videos)).join("") + (p.artes ? bloco(p.artes, p.artes.itens) : "") + `</section>`;
 }
 
-/* Cada linha dos títulos duplos cresce até ocupar a mesma largura */
+/* O título da abertura cresce até ocupar a largura */
 const encaixar = (el, largura, teto = Infinity) => { el.style.fontSize = "100px"; el.style.fontSize = Math.min(100 * largura / el.offsetWidth, teto) + "px"; };
 function ajustar() {
-  document.querySelectorAll(".dupla").forEach(d => [...d.children].forEach(l => encaixar(l, d.clientWidth)));
   const t = $("h1 span");
   if (t) encaixar(t, t.parentElement.clientWidth, innerWidth > 800 ? innerHeight * .5 : Infinity);
 }
@@ -54,9 +53,9 @@ const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Movimentos ligados à rolagem: os quatro vídeos saem tortos da abertura e
    pousam alinhados; a seta se desenha até a foto. */
 function movimentos() {
-  // x e y (centro) e largura em fração da abertura, e giro em graus
-  const LARGO = [[.085, .24, .125, -12], [.125, .76, .165, 9], [.915, .22, .125, 11], [.88, .77, .155, -9]];
-  const ESTREITO = [[.12, .40, .23, -10], [.09, .66, .22, 8], [.88, .38, .22, 9], [.92, .67, .22, -8]];
+  // x e y (centro), largura e altura máxima em fração da abertura, e giro em graus
+  const LARGO = [[.085, .24, .125, .38, -10], [.115, .75, .15, .44, 8], [.915, .23, .125, .38, 10], [.885, .76, .15, .44, -8]];
+  const ESTREITO = [[.12, .40, .19, 1, -8], [.09, .68, .19, 1, 7], [.88, .38, .19, 1, 8], [.92, .69, .19, 1, -7]];
   const itens = [...document.querySelectorAll("#quatro li")], hero = $(".abertura"), lista = $("#quatro"), seta = $("#seta");
   const limitar = n => Math.max(0, Math.min(1, n));
   let pedido = 0;
@@ -66,9 +65,11 @@ function movimentos() {
     const p = limitar(scrollY / Math.max(1, topo - Math.max(90, (innerHeight - l.height) / 2)));
     const q = 1 - p * p * (3 - 2 * p), pos = innerWidth > 800 ? LARGO : ESTREITO;
     itens.forEach((li, i) => {
-      const r = li.getBoundingClientRect(), c = li.querySelector(".capa"), alt = c.offsetHeight, [x, y, w, g] = pos[i];
-      const dx = h.left + h.width * x - (r.left + r.width / 2), dy = h.top + h.height * y - (r.top + alt / 2);
-      c.style.transform = q ? `translate(${dx * q}px,${dy * q}px) rotate(${g * q}deg) scale(${1 + (h.width * w / r.width - 1) * q})` : "";
+      const r = li.getBoundingClientRect(), c = li.querySelector(".capa"), alt = c.offsetHeight, [x, y, w, a, g] = pos[i];
+      const larg = Math.min(h.width * w, h.height * a * r.width / alt), rad = Math.abs(g) * Math.PI / 180;
+      const meia = (larg * Math.cos(rad) + larg * alt / r.width * Math.sin(rad)) / 2 + 6; // para nenhum vídeo sair da tela
+      const dx = h.left + Math.max(meia, Math.min(h.width - meia, h.width * x)) - (r.left + r.width / 2), dy = h.top + h.height * y - (r.top + alt / 2);
+      c.style.transform = q ? `translate(${dx * q}px,${dy * q}px) rotate(${g * q}deg) scale(${1 + (larg / r.width - 1) * q})` : "";
       li.style.setProperty("--texto", limitar((p - .8) * 5));
     });
     const s = seta.getBoundingClientRect();
@@ -77,7 +78,9 @@ function movimentos() {
   const pedir = () => { pedido ||= requestAnimationFrame(mover); };
   addEventListener("scroll", pedir, { passive: true }); addEventListener("resize", pedir);
   new ResizeObserver(pedir).observe(document.body);
-  itens.forEach(li => { const v = li.querySelector("video"); v.play().catch(() => {}); li.addEventListener("mouseenter", () => v.play().catch(() => {})); });
+  // Alguns celulares só liberam o vídeo depois do primeiro toque
+  const tocar = () => itens.forEach(li => li.querySelector("video").play().catch(() => {}));
+  tocar(); addEventListener("pointerdown", tocar, { once: true });
   mover();
 }
 
@@ -105,7 +108,7 @@ if (pagina) {
   $("#retrato").classList.toggle("vaga", !SITE.fotoSobre);
   $("h1").innerHTML = `<span>${SITE.titulo}</span>`;
   $("#nome").textContent = $("#assina").textContent = SITE.nome;
-  $("#quatro").innerHTML = ABERTURA.map(id => { const v = achar[id]; return `<li><button class="peca" data-video="${id}" aria-label="Assistir: ${v.titulo}"><span class="capa"><video src="midia/trechos/${id}.mp4" poster="midia/capas/${id}.jpg" muted playsinline preload="auto"></video></span><strong>${v.titulo}</strong><small>${v.funcao}${para(v.produto)}</small></button></li>`; }).join("");
+  $("#quatro").innerHTML = ABERTURA.map(id => { const v = achar[id]; return `<li><button class="peca" data-video="${id}" aria-label="Assistir: ${v.titulo}"><span class="capa"><video src="midia/trechos/${id}.mp4" poster="midia/trechos/${id}.jpg" muted loop playsinline preload="auto"${parado ? "" : " autoplay"}></video></span><strong>${v.titulo}</strong><small>${v.funcao}${para(v.produto)}</small></button></li>`; }).join("");
   $("#mosaico").innerHTML = ["technobox-10", "cdntv-08", "technobox-09", "cdntv-14", "technobox-11", "technobox-13", "cdntv-10", "cdntv-01", "technobox-03", "cdntv-09", "technobox-07", "cdntv-03", "cdntv-13", "technobox-02", "technobox-04", "technobox-12"]
     .map(id => `<img src="midia/mosaico/${id}.jpg" alt="" fetchpriority="low">`).join("");
   $("#empresa").innerHTML = SITE.logoEmpresa ? `<img class="logo" src="${SITE.logoEmpresa}" alt="${SITE.empresa}">` : SITE.empresa || '<span class="vazio">nome da empresa</span>';
@@ -114,7 +117,7 @@ if (pagina) {
 }
 const irAoPonto = () => { if (location.hash) $(location.hash)?.scrollIntoView({ behavior: "instant" }); };
 surgir(); ajustar(); irAoPonto(); document.fonts.ready.then(() => { ajustar(); if (scrollY) irAoPonto(); }); addEventListener("resize", ajustar);
-document.querySelectorAll(".marca").forEach(e => e.textContent = SITE.nome);
+document.querySelectorAll(".marca").forEach(e => e.textContent = SITE.nomeCompleto);
 document.querySelectorAll("[data-curriculo]").forEach(e => e.outerHTML = SITE.curriculo
   ? `<a class="botao" href="${SITE.curriculo}" download>Baixar currículo</a>` : '<span class="botao" style="border-style:dashed">Currículo (a incluir)</span>');
 if ($("#contatos")) $("#contatos").innerHTML = Object.entries(SITE.contatos).map(([k, v]) =>

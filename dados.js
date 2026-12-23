@@ -2,6 +2,7 @@
    Campos vazios ("") aparecem no site como espaço a preencher. */
 const SITE = {
   nome: "Hyago",
+  nomeCompleto: "Hyago Bayalarde", // menu do topo
   titulo: "Portfólio",         // palavra gigante da abertura
   foto: "midia/fotos/abertura-aberto.webp",                    // abertura: ex.: "foto.png" (recortada, sem fundo; coloque nesta pasta)
   fotoSobre: "midia/fotos/sobre-evento.jpg",               // "Olá, me chamo": ex.: "sobre.jpg" (vertical, de preferência com fundo escuro)
@@ -10,7 +11,7 @@ const SITE = {
   formacao: "Publicidade e Propaganda 2026 - 2030",
   instituicao: "UniRitter",
   logoFormacao: "midia/logos/uniritter.png",
-  curriculo: "",               // ex.: "curriculo.pdf" (coloque o arquivo nesta pasta)
+  curriculo: "Curriculo-Hyago-Bayalarde.pdf", // arquivo nesta pasta
   contatos: {
     "E-mail": "",              // ex.: "nome@email.com"
     "LinkedIn": "",            // ex.: "https://linkedin.com/in/..."
@@ -23,7 +24,7 @@ const SITE = {
    "frase" é a escrita à mão; "rotulo" são as duas linhas do título ao lado do vídeo.
    "botao" é o texto e a página: videos.html e artes.html reúnem sozinhas tudo o que está em PRODUTOS.
    ABERTURA são os quatro vídeos tortos do início (precisam ter um trecho em midia/trechos). */
-const ABERTURA = ["cdntv-10", "cdntv-05", "technobox-08", "nuv-03"];
+const ABERTURA = ["cdntv-10", "cdntv-05", "technobox-12", "nuv-03"];
 const TRABALHOS = [
   { faixa: "Gravação + edição", frase: "da câmera à legenda", botao: ["Ver todos os vídeos", "videos.html"],
     itens: [
@@ -36,7 +37,7 @@ const TRABALHOS = [
   { faixa: "Motion design", frase: "aqui tudo se mexe", botao: ["Ver todos os vídeos", "videos.html#motion"],
     grade: ["cdntv-05", "nuv-03", "cdntv-06", "cdntv-07"] },
   { faixa: "Cards + carrosséis", frase: "parado também comunica", botao: ["Ver todas as artes", "artes.html"],
-    grade: ["arte-11", "arte-08", "arte-15", "carrossel-02"] }
+    grade: ["arte-11", "arte-15", "arte-08", "arte-05", "arte-10", "arte-12", "arte-07", "arte-09", "arte-06", "arte-14", "arte-13", "carrossel-02"] }
 ];
 
 /* PÁGINAS DOS PRODUTOS: todos os vídeos e artes.
