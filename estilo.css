@@ -30,7 +30,7 @@ h1,h2,h3{font-family:var(--titulo);font-weight:400;text-transform:uppercase;line
 h1{font-size:17vw;white-space:nowrap;color:var(--vermelho)}
 h1 span{display:block;width:fit-content;line-height:1.12}
 .foto{position:absolute!important;bottom:0;left:50%;transform:translateX(-50%);height:80%;aspect-ratio:300/380;pointer-events:none}
-.foto img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.foto img{width:100%;height:100%;object-fit:contain;object-position:bottom;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
 .assina{font-size:clamp(6rem,min(12vw,20vh),13rem);line-height:1.25;margin-top:auto;z-index:6;transform:rotate(-4deg);pointer-events:none}
 .abertura .botoes{margin-top:2.4rem;justify-content:center;z-index:7}
 .vaga{display:grid;place-items:end center;pointer-events:auto}
@@ -159,7 +159,7 @@ dialog::backdrop{background:#000000e6}
 @media(max-width:1000px){.linhas{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:800px){
  .topo{position:static;gap:0 .8rem;justify-content:space-between}.topo a:not(.marca){font-size:.875rem}.topo .marca{flex-basis:100%}
- .abertura{min-height:0;padding-top:1.5rem}.abertura .frase,h1{width:100%}
+ .abertura{min-height:0;padding-top:1.5rem}.abertura .frase{margin-bottom:.9rem}.abertura .frase,h1{width:100%}
  .foto{position:relative!important;left:0;transform:none;height:auto;width:min(84%,22rem);margin-top:-13vw}
  .assina{font-size:30vw;margin-top:-1.05em}
  .faixa h2{font-size:11vw}.faixa .mao{margin-bottom:-.15em}.abertura .botoes{margin-top:1.75rem}
